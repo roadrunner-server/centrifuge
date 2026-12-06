@@ -13,7 +13,7 @@ import (
 
 type Config struct {
 	// host + port
-	ProxyAddress string                       `mapstructure:"proxy_address"`
+	ProxyAddress tcplisten.Addresses          `mapstructure:"proxy_address"`
 	ProxySocket  *tcplisten.UnixSocketOptions `mapstructure:"proxy_socket"`
 	// host + port
 	GrpcAPIAddress string `mapstructure:"grpc_api_address"`
@@ -41,11 +41,15 @@ func (c *Config) InitDefaults() error {
 		c.GrpcAPIAddress = addr
 	}
 
-	if c.ProxyAddress == "" {
-		c.ProxyAddress = "tcp://127.0.0.1:30000"
+	if c.ProxyAddress.IsEmpty() {
+		c.ProxyAddress = tcplisten.NewAddresses("tcp://127.0.0.1:30000")
 	}
 
-	if err := c.ProxySocket.Validate(c.ProxyAddress); err != nil {
+	if err := tcplisten.ValidateAddresses(c.ProxyAddress.Slice()); err != nil {
+		return errors.E(op, err)
+	}
+
+	if err := c.ProxySocket.ValidateAddresses(c.ProxyAddress.Slice()); err != nil {
 		return errors.E(op, fmt.Errorf("centrifuge.proxy_socket: %w", err))
 	}
 

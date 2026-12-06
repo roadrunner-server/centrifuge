@@ -4,6 +4,7 @@ import (
 	"context"
 	stderr "errors"
 	"log/slog"
+	"net"
 	"sync"
 	"time"
 
@@ -65,6 +66,8 @@ type Plugin struct {
 
 	// proxy server
 	gRPCServer    *grpc.Server
+	listeners     []net.Listener
+	stopped       bool
 	client        *client
 	statsExporter *StatsExporter
 
@@ -104,6 +107,9 @@ func (p *Plugin) Serve() chan error {
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.stopped {
+		return errCh
+	}
 
 	pl, err := p.server.NewPool(context.Background(), p.cfg.Pool, map[string]string{RRMode: RRModeCentrifuge}, nil)
 	if err != nil {
@@ -113,33 +119,26 @@ func (p *Plugin) Serve() chan error {
 	}
 	p.pool = pl
 
-	l, err := tcplisten.CreateListenerWithOptions(p.cfg.ProxyAddress, p.cfg.ProxySocket)
+	listeners, err := tcplisten.CreateListenersWithOptions(p.cfg.ProxyAddress.Slice(), p.cfg.ProxySocket)
 	if err != nil {
 		errCh <- errors.E(op, err)
 
 		return errCh
 	}
+	p.listeners = listeners
 
 	centrifugov1.RegisterCentrifugoProxyServer(p.gRPCServer, &Proxy{
 		log: p.log,
 		pw:  newPoolMuWrapper(p.pool, &p.mu),
 	})
 
-	go func() {
-		errL := p.gRPCServer.Serve(l)
-		if errL != nil {
-			if stderr.Is(errL, grpc.ErrServerStopped) {
-				p.log.Info("grpc proxy stopped")
-
-				return
-			}
-
-			p.log.Error("grpc proxy error", "error", errL)
-		}
-	}()
+	go p.serveListeners(listeners)
 
 	err = p.client.connect()
 	if err != nil {
+		p.gRPCServer.Stop()
+		closeListeners(listeners)
+		p.listeners = nil
 		errCh <- err
 
 		return errCh
@@ -148,11 +147,39 @@ func (p *Plugin) Serve() chan error {
 	return errCh
 }
 
+func (p *Plugin) serveListeners(listeners []net.Listener) {
+	var wg sync.WaitGroup
+	for _, l := range listeners {
+		wg.Go(func() {
+			errL := p.gRPCServer.Serve(l)
+			if errL != nil {
+				if stderr.Is(errL, grpc.ErrServerStopped) {
+					return
+				}
+
+				p.log.Error("grpc proxy error", "error", errL)
+				p.gRPCServer.Stop()
+			}
+		})
+	}
+	wg.Wait()
+	p.log.Info("grpc proxy stopped")
+}
+
+func closeListeners(listeners []net.Listener) {
+	for _, l := range listeners {
+		_ = l.Close()
+	}
+}
+
 func (p *Plugin) Stop(ctx context.Context) error {
 	stCh := make(chan struct{}, 1)
 	go func() {
 		p.mu.Lock()
+		p.stopped = true
 		p.gRPCServer.GracefulStop()
+		closeListeners(p.listeners)
+		p.listeners = nil
 		if p.pool != nil {
 			p.pool.Destroy(ctx)
 		}

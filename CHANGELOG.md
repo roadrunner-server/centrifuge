@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/roadrunner-server/centrifuge/compare/v6.0.1...v6.1.0) (2026-12-06)
+
+
+### Features
+
+* support multiple proxy listen addresses in centrifuge ([#257](https://github.com/roadrunner-server/centrifuge/issues/257)) ([bf92d7e](https://github.com/roadrunner-server/centrifuge/commit/bf92d7edee460d5d043e9f271a8b284a65783ab5))
+
 ## 6.0.1 (2026-12-01)
 
 ### 🎯 Core

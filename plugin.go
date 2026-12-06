@@ -107,6 +107,9 @@ func (p *Plugin) Serve() chan error {
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.stopped {
+		return errCh
+	}
 
 	pl, err := p.server.NewPool(context.Background(), p.cfg.Pool, map[string]string{RRMode: RRModeCentrifuge}, nil)
 	if err != nil {
@@ -120,10 +123,6 @@ func (p *Plugin) Serve() chan error {
 	if err != nil {
 		errCh <- errors.E(op, err)
 
-		return errCh
-	}
-	if p.stopped {
-		closeListeners(listeners)
 		return errCh
 	}
 	p.listeners = listeners
@@ -159,6 +158,7 @@ func (p *Plugin) serveListeners(listeners []net.Listener) {
 				}
 
 				p.log.Error("grpc proxy error", "error", errL)
+				p.gRPCServer.Stop()
 			}
 		})
 	}

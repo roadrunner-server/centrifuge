@@ -74,7 +74,7 @@ centrifuge:
 		&centrifuge.Plugin{},
 	))
 	require.NoError(t, cont.Init())
-	_, err = cont.Serve()
+	errCh, err := cont.Serve()
 	require.NoError(t, err)
 	stop := sync.OnceValue(cont.Stop)
 	t.Cleanup(func() { require.NoError(t, stop()) })
@@ -114,6 +114,11 @@ centrifuge:
 	require.Equal(t, os.FileMode(0o660), info.Mode().Perm())
 
 	require.NoError(t, stop())
+	select {
+	case result := <-errCh:
+		t.Fatalf("serve error: %v", result)
+	default:
+	}
 	_, err = os.Stat(sockPath)
 	require.ErrorIs(t, err, os.ErrNotExist)
 }

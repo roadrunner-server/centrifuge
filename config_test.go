@@ -55,7 +55,7 @@ func TestConfigDefaults(t *testing.T) {
 	require.NoError(t, cfg.InitDefaults())
 
 	assert.Equal(t, "127.0.0.1:10000", cfg.GrpcAPIAddress)
-	assert.Equal(t, "tcp://127.0.0.1:30000", cfg.ProxyAddress)
+	assert.Equal(t, tcplisten.NewAddresses("tcp://127.0.0.1:30000"), cfg.ProxyAddress)
 	assert.Nil(t, cfg.ProxySocket)
 	assert.Equal(t, "roadrunner", cfg.Name)
 	assert.Equal(t, "1.0.0", cfg.Version)
@@ -63,7 +63,7 @@ func TestConfigDefaults(t *testing.T) {
 }
 
 func TestConfigUnixProxyDefaults(t *testing.T) {
-	cfg := &Config{ProxyAddress: "unix://proxy.sock"}
+	cfg := &Config{ProxyAddress: tcplisten.NewAddresses("unix://proxy.sock")}
 	require.NoError(t, cfg.InitDefaults())
 	require.Nil(t, cfg.ProxySocket)
 	require.Equal(t, "127.0.0.1:10000", cfg.GrpcAPIAddress)
@@ -71,19 +71,19 @@ func TestConfigUnixProxyDefaults(t *testing.T) {
 
 func TestConfigProxySocketInvalid(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		addr string
-		mode string
+		name  string
+		addrs []string
+		mode  string
 	}{
 		{name: "default TCP"},
-		{name: "TCP", addr: "127.0.0.1:0"},
-		{name: "TCP scheme", addr: "tcp://127.0.0.1:0", mode: "0600"},
-		{name: "empty UNIX path", addr: "unix://"},
-		{name: "invalid mode", addr: "unix://test.sock", mode: "600"},
+		{name: "TCP", addrs: []string{"127.0.0.1:0"}},
+		{name: "TCP scheme", addrs: []string{"tcp://127.0.0.1:0"}, mode: "0600"},
+		{name: "empty UNIX path", addrs: []string{"unix://"}},
+		{name: "invalid mode", addrs: []string{"unix://test.sock"}, mode: "600"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := &Config{
-				ProxyAddress:   tc.addr,
+				ProxyAddress:   tcplisten.NewAddresses(tc.addrs...),
 				ProxySocket:    &tcplisten.UnixSocketOptions{Mode: tc.mode},
 				GrpcAPIAddress: "unix://outbound.sock",
 				TLS:            &TLS{Key: "missing.key", Cert: "missing.cert"},
@@ -91,6 +91,19 @@ func TestConfigProxySocketInvalid(t *testing.T) {
 			require.ErrorContains(t, cfg.InitDefaults(), "centrifuge.proxy_socket")
 		})
 	}
+}
+
+func TestConfigProxyAddressMultiple(t *testing.T) {
+	multi := &Config{
+		ProxyAddress: tcplisten.NewAddresses("tcp://127.0.0.1:30000", "unix:///tmp/centrifuge.sock"),
+		ProxySocket:  &tcplisten.UnixSocketOptions{Mode: "0660"},
+	}
+	require.NoError(t, multi.InitDefaults())
+
+	dup := &Config{
+		ProxyAddress: tcplisten.NewAddresses("tcp://127.0.0.1:30000", "127.0.0.1:30000"),
+	}
+	require.ErrorContains(t, dup.InitDefaults(), "duplicate listen address")
 }
 
 func TestConfigTLSMissingKey(t *testing.T) {

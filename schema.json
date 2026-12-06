@@ -7,10 +7,29 @@
   "additionalProperties": false,
   "properties": {
     "proxy_address": {
-      "description": "The address of the Centrifugo proxy server.",
-      "type": "string",
+      "description": "One or more addresses for the Centrifugo proxy gRPC server. Defaults to tcp://127.0.0.1:30000 when omitted or empty.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
       "default": "tcp://127.0.0.1:30000",
-      "minLength": 1
+      "examples": [
+        "tcp://127.0.0.1:30000",
+        [
+          "tcp://127.0.0.1:30000",
+          "unix:///var/run/rr-centrifuge.sock"
+        ]
+      ]
     },
     "proxy_socket": {
       "$ref": "https://raw.githubusercontent.com/roadrunner-server/tcplisten/v1.6.0/schema.json"

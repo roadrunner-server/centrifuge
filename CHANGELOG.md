@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.1](https://github.com/roadrunner-server/centrifuge/compare/v6.1.0...v6.1.1) (2026-12-09)
+
+
+### Reverts
+
+* **status:** require ready worker in Ready check ([#260](https://github.com/roadrunner-server/centrifuge/issues/260)) ([fd65d2a](https://github.com/roadrunner-server/centrifuge/commit/fd65d2a02d7a8f526a38506c2051e669c6df1d98))
+
 ## 6.1.0 (2026-12-06)
 
 ### 🎯 Core

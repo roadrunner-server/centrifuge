@@ -1,11 +1,11 @@
 # Changelog
 
-## [6.1.1](https://github.com/roadrunner-server/centrifuge/compare/v6.1.0...v6.1.1) (2026-12-09)
+## 6.1.1 (2026-12-11)
 
+### 🎯 Core
 
-### Reverts
-
-* **status:** require ready worker in Ready check ([#260](https://github.com/roadrunner-server/centrifuge/issues/260)) ([fd65d2a](https://github.com/roadrunner-server/centrifuge/commit/fd65d2a02d7a8f526a38506c2051e669c6df1d98))
+- 🐛 **Idle-worker readiness**: Restore `Ready()` to require at least one idle worker (`fsm.StateReady`) while preserving `IsActive()` in `Status()` and nil-pool guards. See [PR #260](https://github.com/roadrunner-server/centrifuge/pull/260).
+- 📦 **Dependencies**: Update `github.com/roadrunner-server/goridge/v4` to `v4.0.2`, `google.golang.org/grpc` to `v1.85.1`, test dependencies, and the Go toolchain in `go.mod`, `tests/go.mod`, and `go.work` to `go1.27.5`.
 
 ## 6.1.0 (2026-12-06)
 

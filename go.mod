@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0
 	github.com/prometheus/client_golang v1.25.0
-	github.com/roadrunner-server/api-go/v6 v6.1.0
+	github.com/roadrunner-server/api-go/v6 v6.1.1
 	github.com/roadrunner-server/api-plugins/v6 v6.0.0
 	github.com/roadrunner-server/errors v1.6.0
 	github.com/roadrunner-server/goridge/v4 v4.0.2
@@ -31,7 +31,7 @@ require (
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/pandatix/go-abnf v0.6.0 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
-	github.com/prometheus/common v0.74.0 // indirect
+	github.com/prometheus/common v0.75.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
 	github.com/roadrunner-server/events v1.1.0 // indirect
 	github.com/shirou/gopsutil v3.21.11+incompatible // indirect

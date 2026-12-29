@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.2](https://github.com/roadrunner-server/centrifuge/compare/v6.1.1...v6.1.2) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **release:** prepare v6.1.2 release ([8946683](https://github.com/roadrunner-server/centrifuge/commit/89466836b559ff0910ed2006078980ca889a62af))
+
 ## 6.1.1 (2026-12-11)
 
 ### 🎯 Core

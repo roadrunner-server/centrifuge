@@ -5,7 +5,7 @@ go 1.27.0
 toolchain go1.27.5
 
 require (
-	github.com/centrifugal/centrifuge-go v0.13.0
+	github.com/centrifugal/centrifuge-go v0.13.2
 	github.com/roadrunner-server/api-go/v6 v6.1.1
 	github.com/roadrunner-server/centrifuge/v6 v6.1.1
 	github.com/roadrunner-server/config/v6 v6.0.2

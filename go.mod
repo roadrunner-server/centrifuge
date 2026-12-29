@@ -11,7 +11,7 @@ require (
 	github.com/roadrunner-server/api-plugins/v6 v6.0.0
 	github.com/roadrunner-server/errors v1.6.0
 	github.com/roadrunner-server/goridge/v4 v4.0.2
-	github.com/roadrunner-server/pool/v2 v2.1.0
+	github.com/roadrunner-server/pool/v2 v2.1.1
 	github.com/roadrunner-server/tcplisten v1.7.0
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.86.0
@@ -33,7 +33,7 @@ require (
 	github.com/prometheus/client_model v0.6.3 // indirect
 	github.com/prometheus/common v0.75.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
-	github.com/roadrunner-server/events v1.1.0 // indirect
+	github.com/roadrunner-server/events v1.1.1 // indirect
 	github.com/shirou/gopsutil v3.21.11+incompatible // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect

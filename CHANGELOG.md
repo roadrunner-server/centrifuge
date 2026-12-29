@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.1.2 (2026-12-29)
+
+### 🎯 Core
+
+- 📦 **Dependencies**: Update `github.com/roadrunner-server/pool/v2` to `v2.1.1`, `github.com/roadrunner-server/events` to `v1.1.1`, `github.com/roadrunner-server/api-go/v6` to `v6.1.1`, `google.golang.org/grpc` to `v1.86.0`, `github.com/prometheus/common` to `v0.75.0`, `golang.org/x/net`, and `golang.org/x/text`.
+
 ## 6.1.1 (2026-12-11)
 
 ### 🎯 Core

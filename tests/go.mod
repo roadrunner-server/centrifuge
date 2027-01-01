@@ -13,7 +13,7 @@ require (
 	github.com/roadrunner-server/logger/v6 v6.0.1
 	github.com/roadrunner-server/rpc/v6 v6.1.0
 	github.com/roadrunner-server/server/v6 v6.2.2
-	github.com/roadrunner-server/status/v6 v6.1.0
+	github.com/roadrunner-server/status/v6 v6.1.1
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.86.0
 )
